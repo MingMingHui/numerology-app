@@ -91,6 +91,19 @@ a { color: var(--gold-soft); }
 }
 .theme-toggle:hover { background: var(--navy-700); }
 
+/* Language selector (matches the theme toggle's pill styling) */
+.lang-switcher { display: inline-flex; align-items: center; }
+.main-nav .lang-select {
+  width: auto; padding: 7px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 500;
+  background-color: var(--navy-800); border: 1px solid rgba(200,162,74,0.3); color: var(--gold-soft); cursor: pointer;
+}
+.main-nav .lang-select:hover { background-color: var(--navy-700); }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
 /* ============================================================
    HERO
    ============================================================ */
@@ -258,6 +271,7 @@ input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px;
    RESPONSIVE
    ============================================================ */
 @media (max-width: 900px) {
+  .main-nav { gap: 18px; } /* room for longer translated nav labels + language selector */
   .form-grid { grid-template-columns: 1fr 1fr; }
   .charts-grid, .help-grid, .advanced-grid { grid-template-columns: 1fr; }
   .trait-grid { grid-template-columns: 1fr 1fr; }

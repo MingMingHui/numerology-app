@@ -2,111 +2,127 @@
  * report.js
  * Builds the on-screen / printable numerology report from a computed profile,
  * including Chart.js visualizations and the personal-year timeline.
- * Depends on: window.Numerology, window.NumerologyPyramid, Chart.js (global Chart)
+ * Depends on: window.Numerology, window.NumerologyPyramid, window.I18n, Chart.js (global Chart)
  */
 
 const N = window.Numerology;
 
+/** Engine karmic-debt source labels → i18n "numbers.*" keys */
+const KARMIC_SOURCE_KEYS = {
+  'Life Path': 'lifePath', 'Destiny': 'destiny', 'Soul Urge': 'soulUrge',
+  'Personality': 'personality', 'Birthday': 'birthday', 'Attitude': 'attitude'
+};
+
 /** Small helper to render a labeled "card" for one calculation result */
 function renderNumberCard({ id, title, description, result, meaning, extraSteps }) {
   const value = result.value;
-  const m = meaning || (value != null ? N.getMeaning(value) : null);
+  const m = meaning || (value != null ? N.getMeaning(value) : null); // localized in renderMeaningBlock
   const stepsHtml = (extraSteps || result.steps || [])
     .map((s) => `<li>${s}</li>`)
     .join('');
 
+  const karmicMeaning = I18n.localizeKarmicDebt(result.karmicDebtNumber, N.KARMIC_DEBT_MEANINGS[result.karmicDebtNumber]);
   const masterBadge = result.isMaster
-    ? `<span class="badge badge-master" title="Master numbers carry amplified spiritual significance and are not reduced further.">Master Number</span>`
+    ? `<span class="badge badge-master" title="${I18n.t('report.masterNumberTitle')}">${I18n.t('report.masterNumber')}</span>`
     : '';
   const karmicBadge = result.isKarmicDebt
-    ? `<span class="badge badge-karmic" title="${N.KARMIC_DEBT_MEANINGS[result.karmicDebtNumber]?.theme || ''}">Karmic Debt ${result.karmicDebtNumber}</span>`
+    ? `<span class="badge badge-karmic" title="${karmicMeaning?.theme || ''}">${I18n.t('report.karmicDebtBadge', { number: result.karmicDebtNumber })}</span>`
     : '';
 
   return `
   <article class="calc-card" id="${id}">
     <header class="calc-card-header">
-      <h3>${title} <button class="info-icon" type="button" aria-label="What is ${title}?" data-tooltip="${description.replace(/"/g, '&quot;')}">i</button></h3>
+      <h3>${title} <button class="info-icon" type="button" aria-label="${I18n.t('report.whatIs', { title })}" data-tooltip="${description.replace(/"/g, '&quot;')}">i</button></h3>
       <div class="calc-value">${value != null ? value : '—'} ${masterBadge} ${karmicBadge}</div>
     </header>
     <p class="calc-desc">${description}</p>
     <details class="calc-breakdown">
-      <summary>Show calculation steps</summary>
+      <summary>${I18n.t('report.showSteps')}</summary>
       <ol>${stepsHtml}</ol>
     </details>
     ${m ? renderMeaningBlock(m) : ''}
   </article>`;
 }
 
-function renderMeaningBlock(m) {
+function renderMeaningBlock(meaning) {
+  const m = I18n.localizeMeaning(meaning);
+  const t = I18n.t;
   return `
     <div class="meaning-block">
       <h4>${m.title}</h4>
       <div class="trait-grid">
-        <div><strong>Positive traits</strong><ul>${m.positive.map((t) => `<li>${t}</li>`).join('')}</ul></div>
-        <div><strong>Growth areas</strong><ul>${m.negative.map((t) => `<li>${t}</li>`).join('')}</ul></div>
-        <div><strong>Suitable careers</strong><ul>${m.career.map((t) => `<li>${t}</li>`).join('')}</ul></div>
-        <div><strong>Strengths</strong><ul>${m.strengths.map((t) => `<li>${t}</li>`).join('')}</ul></div>
+        <div><strong>${t('meaning.positiveTraits')}</strong><ul>${m.positive.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+        <div><strong>${t('meaning.growthAreas')}</strong><ul>${m.negative.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+        <div><strong>${t('meaning.suitableCareers')}</strong><ul>${m.career.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+        <div><strong>${t('meaning.strengths')}</strong><ul>${m.strengths.map((x) => `<li>${x}</li>`).join('')}</ul></div>
       </div>
-      <p><strong>Relationships:</strong> ${m.relationships}</p>
-      <p><strong>Finance:</strong> ${m.finance}</p>
-      <p><strong>Health:</strong> ${m.health}</p>
-      <p><strong>Life lessons:</strong> ${m.lifeLessons}</p>
-      <p><strong>Compatible numbers:</strong> ${m.compatibility.join(', ')} &nbsp;|&nbsp;
-         <strong>Lucky colors:</strong> ${m.luckyColors.join(', ')} &nbsp;|&nbsp;
-         <strong>Lucky days:</strong> ${m.luckyDays.join(', ')} &nbsp;|&nbsp;
-         <strong>Lucky numbers:</strong> ${m.luckyNumbers.join(', ')}</p>
-      <p><strong>Suggested improvement:</strong> ${m.improvements}</p>
+      <p><strong>${t('meaning.relationships')}</strong> ${m.relationships}</p>
+      <p><strong>${t('meaning.finance')}</strong> ${m.finance}</p>
+      <p><strong>${t('meaning.health')}</strong> ${m.health}</p>
+      <p><strong>${t('meaning.lifeLessons')}</strong> ${m.lifeLessons}</p>
+      <p><strong>${t('meaning.compatibleNumbers')}</strong> ${m.compatibility.join(', ')} &nbsp;|&nbsp;
+         <strong>${t('meaning.luckyColors')}</strong> ${m.luckyColors.join(', ')} &nbsp;|&nbsp;
+         <strong>${t('meaning.luckyDays')}</strong> ${m.luckyDays.join(', ')} &nbsp;|&nbsp;
+         <strong>${t('meaning.luckyNumbers')}</strong> ${m.luckyNumbers.join(', ')}</p>
+      <p><strong>${t('meaning.suggestedImprovement')}</strong> ${m.improvements}</p>
     </div>`;
 }
 
 /** Karmic Lessons + Debts summary card (no single "meaning" number) */
 function renderKarmicSection(profile) {
+  const t = I18n.t;
   const lessonsRow = N.KARMIC_DEBT_NUMBERS.length; // unused, placeholder-safe
   const missing = profile.karmicLessons.missingNumbers;
   const debtRows = profile.karmicDebts.length
-    ? profile.karmicDebts.map((d) => `
+    ? profile.karmicDebts.map((d) => {
+        const km = I18n.localizeKarmicDebt(d.number, N.KARMIC_DEBT_MEANINGS[d.number]);
+        const label = KARMIC_SOURCE_KEYS[d.label]
+          ? t(`numbers.${KARMIC_SOURCE_KEYS[d.label]}`)
+          : d.label;
+        return `
         <div class="karmic-debt-row">
-          <strong>${d.number} (found in ${d.label})</strong>
-          <p>${N.KARMIC_DEBT_MEANINGS[d.number].theme}</p>
-          <p><em>Lessons:</em> ${N.KARMIC_DEBT_MEANINGS[d.number].lessons.join(', ')}</p>
-        </div>`).join('')
-    : '<p>No karmic debt numbers (13, 14, 16, 19) were detected in your core calculations.</p>';
+          <strong>${t('karmic.foundIn', { number: d.number, label })}</strong>
+          <p>${km.theme}</p>
+          <p><em>${t('karmic.lessonsLabel')}</em> ${km.lessons.join(', ')}</p>
+        </div>`;
+      }).join('')
+    : `<p>${t('karmic.noDebts')}</p>`;
 
   return `
   <article class="calc-card" id="calc-karmic">
     <header class="calc-card-header">
-      <h3>Karmic Lessons &amp; Karmic Debt Numbers</h3>
+      <h3>${t('karmic.title').replace(/&/g, '&amp;')}</h3>
     </header>
-    <p class="calc-desc">Karmic Lessons reveal number-energies missing from your name — skills your soul is here to develop. Karmic Debt numbers (13, 14, 16, 19) point to lessons carried over from past-life patterns.</p>
-    <p><strong>Missing numbers (Karmic Lessons):</strong> ${missing.join(', ') || 'None — all energies 1-9 are present in your name.'}</p>
+    <p class="calc-desc">${t('karmic.description')}</p>
+    <p><strong>${t('karmic.missingLabel')}</strong> ${missing.join(', ') || t('karmic.noneMissing')}</p>
     ${debtRows}
   </article>`;
 }
 
 /** Bridges, Plane of Expression, Cycles combined "advanced insights" card */
 function renderAdvancedSection(profile) {
+  const t = I18n.t;
+  const planeName = t(`planes.${profile.plane.dominant}`, { defaultValue: profile.plane.dominant });
   return `
   <article class="calc-card" id="calc-advanced">
-    <header class="calc-card-header"><h3>Advanced Insights</h3></header>
+    <header class="calc-card-header"><h3>${t('advanced.title')}</h3></header>
     <div class="advanced-grid">
       <div>
-        <h4>Bridge Numbers</h4>
+        <h4>${t('advanced.bridgeNumbers')}</h4>
         <ul>${profile.bridges.steps.map((s) => `<li>${s}</li>`).join('')}</ul>
       </div>
       <div>
-        <h4>Plane of Expression</h4>
-        <p>Dominant plane: <strong>${profile.plane.dominant}</strong></p>
+        <h4>${t('advanced.planeOfExpression')}</h4>
+        <p>${t('advanced.dominantPlane', { plane: planeName })}</p>
         <ul>${profile.plane.steps.map((s) => `<li>${s}</li>`).join('')}</ul>
       </div>
       <div>
-        <h4>Life Cycles</h4>
+        <h4>${t('advanced.lifeCycles')}</h4>
         <ul>${profile.lifeCycles.steps.map((s) => `<li>${s}</li>`).join('')}</ul>
       </div>
       <div>
-        <h4>Universal Vibrations (today)</h4>
-        <p>Universal Year: <strong>${profile.universalYear.value}</strong>,
-           Universal Month: <strong>${profile.universalMonth.value}</strong>,
-           Universal Day: <strong>${profile.universalDay.value}</strong></p>
+        <h4>${t('advanced.universalToday')}</h4>
+        <p>${t('advanced.universalValues', { year: profile.universalYear.value, month: profile.universalMonth.value, day: profile.universalDay.value })}</p>
       </div>
     </div>
   </article>`;
@@ -114,12 +130,13 @@ function renderAdvancedSection(profile) {
 
 /** Build the 12-month personal-month timeline plus a 9-year personal-year cycle preview */
 function renderTimeline(profile) {
+  const t = I18n.t;
   const now = new Date();
   const months = [];
   for (let i = 0; i < 12; i++) {
     const m = ((now.getMonth() + i) % 12) + 1;
     const pm = N.calcPersonalMonth(profile.personalYear.value, m).value;
-    const monthName = new Date(2000, m - 1, 1).toLocaleString('default', { month: 'short' });
+    const monthName = t(`monthsShort.${m}`);
     months.push({ monthName, value: pm });
   }
 
@@ -132,17 +149,22 @@ function renderTimeline(profile) {
 
   return `
   <article class="calc-card" id="calc-timeline">
-    <header class="calc-card-header"><h3>Personal Timeline</h3></header>
-    <p class="calc-desc">Your Personal Year cycles through numbers 1–9, shaping the theme of each year and month of your life.</p>
-    <h4>Current cycle: Personal Year ${profile.personalYear.value}, Personal Month ${profile.personalMonth.value}, Personal Day ${profile.personalDay.value}</h4>
+    <header class="calc-card-header"><h3>${t('timeline.title')}</h3></header>
+    <p class="calc-desc">${t('timeline.description')}</p>
+    <h4>${t('timeline.currentCycle', { year: profile.personalYear.value, month: profile.personalMonth.value, day: profile.personalDay.value })}</h4>
     <div class="timeline-scroll">
       ${months.map((m) => `<div class="timeline-chip"><span class="tl-month">${m.monthName}</span><span class="tl-value">${m.value}</span></div>`).join('')}
     </div>
-    <h4>Upcoming Personal Years</h4>
+    <h4>${t('timeline.upcomingYears')}</h4>
     <div class="timeline-scroll">
       ${years.map((y) => `<div class="timeline-chip ${y.year === now.getFullYear() ? 'timeline-chip-active' : ''}"><span class="tl-month">${y.year}</span><span class="tl-value">${y.value}</span></div>`).join('')}
     </div>
   </article>`;
+}
+
+/** Translated title/description for a report card key (see locales/*.js "cards") */
+function cardText(key) {
+  return { title: I18n.t(`cards.${key}.title`), description: I18n.t(`cards.${key}.description`) };
 }
 
 /** Assemble every calculation card in order into the report container */
@@ -151,111 +173,90 @@ function renderFullReport(profile) {
   const cards = [];
 
   cards.push(renderNumberCard({
-    id: 'calc-lifepath', title: '1. Life Path Number',
-    description: 'The sum of your full birth date — the single most important number, describing your core life journey and purpose.',
+    id: 'calc-lifepath', ...cardText('lifePath'),
     result: p.lifePath
   }));
   cards.push(renderNumberCard({
-    id: 'calc-destiny', title: '2. Destiny / Expression Number',
-    description: 'Derived from every letter in your full birth name — reveals your natural talents and the path to fulfilling them.',
+    id: 'calc-destiny', ...cardText('destiny'),
     result: p.destiny
   }));
   cards.push(renderNumberCard({
-    id: 'calc-soulurge', title: '3. Soul Urge (Heart\'s Desire) Number',
-    description: 'Calculated from the vowels in your name — reflects your inner motivations and true desires.',
+    id: 'calc-soulurge', ...cardText('soulUrge'),
     result: p.soulUrge
   }));
   cards.push(renderNumberCard({
-    id: 'calc-personality', title: '4. Personality Number',
-    description: 'Calculated from the consonants in your name — represents the impression you make on others.',
+    id: 'calc-personality', ...cardText('personality'),
     result: p.personality
   }));
   cards.push(renderNumberCard({
-    id: 'calc-birthday', title: '5. Birthday Number',
-    description: 'The day of the month you were born, reduced — highlights a special talent you bring to your Life Path.',
+    id: 'calc-birthday', ...cardText('birthday'),
     result: p.birthday
   }));
   cards.push(renderNumberCard({
-    id: 'calc-maturity', title: '6. Maturity Number',
-    description: 'Life Path + Destiny, reduced — describes the person you grow into during the second half of life.',
+    id: 'calc-maturity', ...cardText('maturity'),
     result: p.maturity
   }));
   cards.push(renderNumberCard({
-    id: 'calc-balance', title: '7. Balance Number',
-    description: 'The initials of each part of your name, reduced — indicates how you regain emotional balance during hardship.',
+    id: 'calc-balance', ...cardText('balance'),
     result: p.balance
   }));
   cards.push(renderNumberCard({
-    id: 'calc-hiddenpassion', title: '8. Hidden Passion Number',
-    description: 'The most frequently repeated number in your full name — an untapped talent you naturally excel at.',
+    id: 'calc-hiddenpassion', ...cardText('hiddenPassion'),
     result: p.hiddenPassion
   }));
   cards.push(renderKarmicSection(p));
   cards.push(renderNumberCard({
-    id: 'calc-challenges', title: '11. Challenge Numbers',
-    description: 'Four numbers derived from your birth date that represent obstacles to master during specific life stages.',
+    id: 'calc-challenges', ...cardText('challenges'),
     result: { value: `${p.challenges.first} / ${p.challenges.second} / ${p.challenges.third} / ${p.challenges.fourth}`, steps: p.challenges.steps, isMaster: false, isKarmicDebt: false },
     meaning: null
   }));
   cards.push(renderNumberCard({
-    id: 'calc-pinnacles', title: '12. Pinnacle Numbers',
-    description: 'Four major cycles across your lifetime, each with its own governing number and lesson.',
+    id: 'calc-pinnacles', ...cardText('pinnacles'),
     result: { value: `${p.pinnacles.first} / ${p.pinnacles.second} / ${p.pinnacles.third} / ${p.pinnacles.fourth}`, steps: p.pinnacles.steps, isMaster: false, isKarmicDebt: false },
     meaning: null
   }));
   cards.push(renderNumberCard({
-    id: 'calc-personalyear', title: '13. Personal Year Number',
-    description: 'Your personal theme for the current calendar year, cycling from 1 to 9.',
+    id: 'calc-personalyear', ...cardText('personalYear'),
     result: p.personalYear
   }));
   cards.push(renderNumberCard({
-    id: 'calc-personalmonth', title: '14. Personal Month Number',
-    description: 'A finer-grained theme layered on top of your Personal Year, for the current month.',
+    id: 'calc-personalmonth', ...cardText('personalMonth'),
     result: p.personalMonth
   }));
   cards.push(renderNumberCard({
-    id: 'calc-personalday', title: '15. Personal Day Number',
-    description: 'The energetic theme of today specifically, based on your Personal Month.',
+    id: 'calc-personalday', ...cardText('personalDay'),
     result: p.personalDay
   }));
   cards.push(renderNumberCard({
-    id: 'calc-attitude', title: '16. Attitude Number',
-    description: 'Birth month + birth day, reduced — reflects the instinctive first impression / attitude others perceive in you.',
+    id: 'calc-attitude', ...cardText('attitude'),
     result: p.attitude
   }));
   cards.push(renderNumberCard({
-    id: 'calc-rational', title: '17. Rational Thought Number',
-    description: 'A reflection of how logically vs. intuitively you tend to process decisions, based on your birth day.',
+    id: 'calc-rational', ...cardText('rational'),
     result: p.rationalThought
   }));
   cards.push(renderNumberCard({
-    id: 'calc-subconscious', title: '18. Subconscious Self Number',
-    description: 'Derived from how many Karmic Lesson numbers are missing from your name — reflects instinctive confidence under pressure.',
+    id: 'calc-subconscious', ...cardText('subconscious'),
     result: p.subconsciousSelf
   }));
   cards.push(renderNumberCard({
-    id: 'calc-cornerstone', title: '19. Cornerstone',
-    description: 'The first letter of your first name, converted to a number — shows your natural approach to new beginnings.',
+    id: 'calc-cornerstone', ...cardText('cornerstone'),
     result: p.cornerstone
   }));
   cards.push(renderNumberCard({
-    id: 'calc-capstone', title: '20. Capstone',
-    description: 'The last letter of your last name, converted to a number — shows how you tend to complete tasks and cycles.',
+    id: 'calc-capstone', ...cardText('capstone'),
     result: p.capstone
   }));
   cards.push(renderNumberCard({
-    id: 'calc-firstvowel', title: '21. First Vowel Number',
-    description: 'The value of the first vowel in your name — offers a secondary layer of insight into your inner self.',
+    id: 'calc-firstvowel', ...cardText('firstVowel'),
     result: p.firstVowel
   }));
   cards.push(renderNumberCard({
-    id: 'calc-firstconsonant', title: '22. First Consonant Number',
-    description: 'The value of the first consonant in your name — a secondary layer of insight into first impressions.',
+    id: 'calc-firstconsonant', ...cardText('firstConsonant'),
     result: p.firstConsonant
   }));
   cards.push(renderNumberCard({
-    id: 'calc-essence', title: '27. Essence Number',
-    description: 'Your Destiny Number blended with your current age — shows the spiritual theme active in your life right now.',
+    id: 'calc-essence', ...cardText('essence'),
     result: p.essence
   }));
   cards.push(renderAdvancedSection(p));
@@ -266,9 +267,10 @@ function renderFullReport(profile) {
 
 /** Render the four Chart.js visualizations. Returns the created Chart instances (for later destroy on re-calc). */
 function renderCharts(profile) {
+  const t = I18n.t;
   const charts = {};
 
-  const coreLabels = ['Life Path', 'Destiny', 'Soul Urge', 'Personality', 'Maturity'];
+  const coreLabels = [t('numbers.lifePath'), t('numbers.destiny'), t('numbers.soulUrge'), t('numbers.personality'), t('numbers.maturity')];
   const coreValues = [profile.lifePath.value, profile.destiny.value, profile.soulUrge.value, profile.personality.value, profile.maturity.value]
     .map((v) => (v > 9 ? N.sumDigits(v) : v)); // normalize master numbers for radar scale
 
@@ -279,7 +281,7 @@ function renderCharts(profile) {
       data: {
         labels: coreLabels,
         datasets: [{
-          label: 'Core Number Balance',
+          label: t('charts.coreBalance'),
           data: coreValues,
           backgroundColor: 'rgba(200,162,74,0.25)',
           borderColor: '#c8a24a',
@@ -310,7 +312,7 @@ function renderCharts(profile) {
       },
       options: {
         responsive: true,
-        plugins: { legend: { position: 'bottom', labels: { color: '#f5f1e6' } }, title: { display: true, text: 'Numerology Wheel — Letter Value Distribution', color: '#f5f1e6' } }
+        plugins: { legend: { position: 'bottom', labels: { color: '#f5f1e6' } }, title: { display: true, text: t('charts.wheelTitle'), color: '#f5f1e6' } }
       }
     });
   }
@@ -330,7 +332,7 @@ function renderCharts(profile) {
       data: {
         labels: years,
         datasets: [{
-          label: 'Personal Year',
+          label: t('charts.personalYear'),
           data: values,
           borderColor: '#7a5fb5',
           backgroundColor: 'rgba(122,95,181,0.2)',
@@ -346,7 +348,7 @@ function renderCharts(profile) {
           y: { min: 0, max: 10, ticks: { stepSize: 1, color: '#cfc9e6' }, grid: { color: 'rgba(255,255,255,0.08)' } },
           x: { ticks: { color: '#cfc9e6' }, grid: { color: 'rgba(255,255,255,0.05)' } }
         },
-        plugins: { legend: { labels: { color: '#f5f1e6' } }, title: { display: true, text: 'Personal Year Life Cycle', color: '#f5f1e6' } }
+        plugins: { legend: { labels: { color: '#f5f1e6' } }, title: { display: true, text: t('charts.cyclesTitle'), color: '#f5f1e6' } }
       }
     });
   }
@@ -356,9 +358,9 @@ function renderCharts(profile) {
     charts.energy = new Chart(energyCtx, {
       type: 'bar',
       data: {
-        labels: ['Physical', 'Mental', 'Emotional', 'Intuitive'],
+        labels: [t('planes.Physical'), t('planes.Mental'), t('planes.Emotional'), t('planes.Intuitive')],
         datasets: [{
-          label: 'Energy Distribution',
+          label: t('charts.energyDistribution'),
           data: [profile.plane.counts.Physical, profile.plane.counts.Mental, profile.plane.counts.Emotional, profile.plane.counts.Intuitive],
           backgroundColor: ['#c8a24a', '#4a6fc8', '#c84a6f', '#7a5fb5']
         }]
@@ -369,7 +371,7 @@ function renderCharts(profile) {
           y: { ticks: { color: '#cfc9e6', precision: 0 }, grid: { color: 'rgba(255,255,255,0.08)' } },
           x: { ticks: { color: '#cfc9e6' }, grid: { display: false } }
         },
-        plugins: { legend: { display: false }, title: { display: true, text: 'Plane of Expression — Energy Distribution', color: '#f5f1e6' } }
+        plugins: { legend: { display: false }, title: { display: true, text: t('charts.energyTitle'), color: '#f5f1e6' } }
       }
     });
   }
@@ -379,19 +381,20 @@ function renderCharts(profile) {
 
 /** Build the summary section shown at the top of the report */
 function renderSummary(profile) {
+  const t = I18n.t;
   const p = profile;
   return `
     <div class="summary-grid">
-      <div class="summary-item"><span class="summary-num">${p.lifePath.value}</span><span class="summary-label">Life Path</span></div>
-      <div class="summary-item"><span class="summary-num">${p.destiny.value}</span><span class="summary-label">Destiny</span></div>
-      <div class="summary-item"><span class="summary-num">${p.soulUrge.value}</span><span class="summary-label">Soul Urge</span></div>
-      <div class="summary-item"><span class="summary-num">${p.personality.value}</span><span class="summary-label">Personality</span></div>
-      <div class="summary-item"><span class="summary-num">${p.birthday.value}</span><span class="summary-label">Birthday</span></div>
-      <div class="summary-item"><span class="summary-num">${p.maturity.value}</span><span class="summary-label">Maturity</span></div>
-      <div class="summary-item"><span class="summary-num">${p.personalYear.value}</span><span class="summary-label">Personal Year</span></div>
-      <div class="summary-item"><span class="summary-num">${p.hiddenPassion.value}</span><span class="summary-label">Hidden Passion</span></div>
+      <div class="summary-item"><span class="summary-num">${p.lifePath.value}</span><span class="summary-label">${t('numbers.lifePath')}</span></div>
+      <div class="summary-item"><span class="summary-num">${p.destiny.value}</span><span class="summary-label">${t('numbers.destiny')}</span></div>
+      <div class="summary-item"><span class="summary-num">${p.soulUrge.value}</span><span class="summary-label">${t('numbers.soulUrge')}</span></div>
+      <div class="summary-item"><span class="summary-num">${p.personality.value}</span><span class="summary-label">${t('numbers.personality')}</span></div>
+      <div class="summary-item"><span class="summary-num">${p.birthday.value}</span><span class="summary-label">${t('numbers.birthday')}</span></div>
+      <div class="summary-item"><span class="summary-num">${p.maturity.value}</span><span class="summary-label">${t('numbers.maturity')}</span></div>
+      <div class="summary-item"><span class="summary-num">${p.personalYear.value}</span><span class="summary-label">${t('numbers.personalYear')}</span></div>
+      <div class="summary-item"><span class="summary-num">${p.hiddenPassion.value}</span><span class="summary-label">${t('numbers.hiddenPassion')}</span></div>
     </div>
-    <p class="summary-name">Full report for <strong>${p.meta.fullName}</strong> — born ${p.meta.day}/${p.meta.month}/${p.meta.year} (age ${p.meta.currentAge})</p>`;
+    <p class="summary-name">${t('report.fullReportFor', { name: p.meta.fullName, day: p.meta.day, month: p.meta.month, year: p.meta.year, age: p.meta.currentAge })}</p>`;
 }
 
 window.NumerologyReport = { renderFullReport, renderCharts, renderSummary, renderNumberCard, renderMeaningBlock };

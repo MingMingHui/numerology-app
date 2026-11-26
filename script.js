@@ -6,8 +6,10 @@
 
 (function () {
   const N = window.Numerology;
+  const t = window.I18n.t;
   let currentProfile = null;
   let currentCharts = {};
+  let currentErrors = [];
 
   const els = {};
 
@@ -19,6 +21,13 @@
     populateDaySelect();
     initTheme();
     registerServiceWorker();
+    window.I18n.onChange(onLanguageChange);
+  }
+
+  /** Re-render currently visible dynamic UI in the newly selected language (no recalculation) */
+  function onLanguageChange() {
+    if (currentErrors.length) renderErrors(currentErrors, { scroll: false });
+    if (currentProfile && !els.resultsSection.hidden) renderReportContent(currentProfile);
   }
 
   function cacheElements() {
@@ -117,6 +126,7 @@
    * VALIDATION
    * ============================================================ */
 
+  /** Returns error descriptors ({key, params}) so messages can be re-rendered when the language changes */
   function validateForm() {
     const errors = [];
     const nameRegex = /^[A-Za-z\s\-'.]+$/;
@@ -125,29 +135,35 @@
     const lastName = els.lastName.value.trim();
     const middleName = els.middleName.value.trim();
 
-    if (!firstName) errors.push('First name is required.');
-    else if (!nameRegex.test(firstName)) errors.push('First name contains invalid characters. Use letters only.');
+    if (!firstName) errors.push({ key: 'validation.firstNameRequired' });
+    else if (!nameRegex.test(firstName)) errors.push({ key: 'validation.firstNameInvalid' });
 
-    if (!lastName) errors.push('Last name is required.');
-    else if (!nameRegex.test(lastName)) errors.push('Last name contains invalid characters. Use letters only.');
+    if (!lastName) errors.push({ key: 'validation.lastNameRequired' });
+    else if (!nameRegex.test(lastName)) errors.push({ key: 'validation.lastNameInvalid' });
 
-    if (middleName && !nameRegex.test(middleName)) errors.push('Middle name contains invalid characters. Use letters only.');
+    if (middleName && !nameRegex.test(middleName)) errors.push({ key: 'validation.middleNameInvalid' });
 
     const day = Number(els.day.value);
     const month = Number(els.month.value);
     const year = Number(els.year.value);
 
     if (!els.year.value) {
-      errors.push('Birth year is required.');
+      errors.push({ key: 'validation.yearRequired' });
     } else {
       const dateCheck = N.validateBirthDate(day, month, year);
-      if (!dateCheck.valid) errors.push(dateCheck.message);
+      if (!dateCheck.valid) {
+        errors.push({
+          key: `validation.${dateCheck.code}`,
+          params: Object.assign({ defaultValue: dateCheck.message }, dateCheck.params)
+        });
+      }
     }
 
     return errors;
   }
 
-  function renderErrors(errors) {
+  function renderErrors(errors, opts) {
+    currentErrors = errors;
     if (!errors.length) {
       els.errorBox.hidden = true;
       els.errorBox.innerHTML = '';
@@ -155,9 +171,11 @@
     }
     els.errorBox.hidden = false;
     els.errorBox.innerHTML = `
-      <strong>Please fix the following before continuing:</strong>
-      <ul>${errors.map((e) => `<li>${e}</li>`).join('')}</ul>`;
-    els.errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      <strong>${t('validation.heading')}</strong>
+      <ul>${errors.map((e) => `<li>${t(e.key, e.params)}</li>`).join('')}</ul>`;
+    if (!opts || opts.scroll !== false) {
+      els.errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   }
 
   /* ============================================================
@@ -186,6 +204,18 @@
 
   function renderResults(profile) {
     els.resultsSection.hidden = false;
+    renderReportContent(profile);
+
+    els.excelBtn.disabled = false;
+    els.pdfBtn.disabled = false;
+    els.printBtn.disabled = false;
+
+    els.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    saveToLocalStorage(profile);
+  }
+
+  /** Render summary, report cards, pyramid and charts for a profile (also used on language change) */
+  function renderReportContent(profile) {
     els.summaryContainer.innerHTML = window.NumerologyReport.renderSummary(profile);
     els.reportContainer.innerHTML = window.NumerologyReport.renderFullReport(profile);
 
@@ -194,13 +224,6 @@
     // Destroy previous chart instances to avoid canvas re-use errors
     Object.values(currentCharts).forEach((c) => c && c.destroy && c.destroy());
     currentCharts = window.NumerologyReport.renderCharts(profile);
-
-    els.excelBtn.disabled = false;
-    els.pdfBtn.disabled = false;
-    els.printBtn.disabled = false;
-
-    els.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    saveToLocalStorage(profile);
   }
 
   function onReset() {
@@ -227,7 +250,7 @@
     if (!currentProfile) return;
     const btn = els.pdfBtn;
     const originalText = btn.textContent;
-    btn.textContent = 'Generating PDF…';
+    btn.textContent = t('form.generatingPdf');
     btn.disabled = true;
 
     const reportEl = document.getElementById('report-root');
@@ -259,7 +282,7 @@
       btn.disabled = false;
     }).catch((err) => {
       console.error('PDF generation failed:', err);
-      alert('Sorry, PDF generation failed. You can still use Print → Save as PDF from your browser.');
+      alert(t('errors.pdfFailed'));
       btn.textContent = originalText;
       btn.disabled = false;
     });

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc -l *.js *.html *.css *.json README.md)",
+      "Bash(node tests/equiv.js \"c:/Users/mingh/OneDrive/Documents/GitHub/numerology-app\" .)",
+      "Bash(python -m http.server 8765 --bind 127.0.0.1)",
+      "Bash(git config *)",
+      "Bash(git diff *)"
+    ]
+  }
+}

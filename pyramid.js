@@ -26,7 +26,11 @@ function buildPyramidSVG(pinnacles, challenges) {
   // Four diamonds across the top row (Pinnacles), four squares below (Challenges)
   const pinnacleValues = [pinnacles.first, pinnacles.second, pinnacles.third, pinnacles.fourth];
   const challengeValues = [challenges.first, challenges.second, challenges.third, challenges.fourth];
-  const ageRanges = pinnacles.ageRanges;
+  // Localize the engine's "Birth – N" label (presentation only; the engine data is unchanged)
+  const ageRanges = pinnacles.ageRanges.map((r) => r.replace(/^Birth\b/, I18n.t('pyramid.birth')));
+  // Escape translated text for safe use inside SVG text nodes / attributes
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const t = (key, params) => esc(I18n.t(key, params));
 
   const cellW = w / 4;
   const pinnacleY = 110;
@@ -42,12 +46,12 @@ function buildPyramidSVG(pinnacles, challenges) {
     const points = `${cx},${cy - half} ${cx + half},${cy} ${cx},${cy + half} ${cx - half},${cy}`;
     shapes += `
       <g class="pyramid-shape" tabindex="0" role="img"
-         aria-label="Pinnacle ${i + 1}: number ${val}, ages ${ageRanges[i]}"
-         data-tooltip="Pinnacle ${i + 1} — Number ${val}&#10;Ages: ${ageRanges[i]}">
+         aria-label="${t('pyramid.pinnacleAria', { n: i + 1, value: val, ages: ageRanges[i] })}"
+         data-tooltip="${t('pyramid.pinnacleTooltip', { n: i + 1, value: val })}&#10;${t('pyramid.agesTooltip', { ages: ageRanges[i] })}">
         <polygon points="${points}" fill="${PYRAMID_COLORS.pinnacle}" stroke="#fff" stroke-width="2" opacity="0.92"/>
         <text x="${cx}" y="${cy + 7}" text-anchor="middle" font-size="24" font-weight="700" fill="#1a1330">${val}</text>
-        <text x="${cx}" y="${cy - half - 12}" text-anchor="middle" font-size="12" fill="${PYRAMID_COLORS.text}">Pinnacle ${i + 1}</text>
-        <text x="${cx}" y="${cy + half + 20}" text-anchor="middle" font-size="11" fill="${PYRAMID_COLORS.text}" opacity="0.8">${ageRanges[i]}</text>
+        <text x="${cx}" y="${cy - half - 12}" text-anchor="middle" font-size="12" fill="${PYRAMID_COLORS.text}">${t('pyramid.pinnacle', { n: i + 1 })}</text>
+        <text x="${cx}" y="${cy + half + 20}" text-anchor="middle" font-size="11" fill="${PYRAMID_COLORS.text}" opacity="0.8">${esc(ageRanges[i])}</text>
       </g>`;
   });
 
@@ -57,12 +61,12 @@ function buildPyramidSVG(pinnacles, challenges) {
     const half = shapeSize / 2;
     shapes += `
       <g class="pyramid-shape" tabindex="0" role="img"
-         aria-label="Challenge ${i + 1}: number ${val}"
-         data-tooltip="Challenge ${i + 1} — Number ${val}">
+         aria-label="${t('pyramid.challengeAria', { n: i + 1, value: val })}"
+         data-tooltip="${t('pyramid.challengeTooltip', { n: i + 1, value: val })}">
         <rect x="${cx - half}" y="${cy - half}" width="${shapeSize}" height="${shapeSize}" rx="10"
               fill="${PYRAMID_COLORS.challenge}" stroke="#fff" stroke-width="2" opacity="0.92"/>
         <text x="${cx}" y="${cy + 7}" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">${val}</text>
-        <text x="${cx}" y="${cy - half - 12}" text-anchor="middle" font-size="12" fill="${PYRAMID_COLORS.text}">Challenge ${i + 1}</text>
+        <text x="${cx}" y="${cy - half - 12}" text-anchor="middle" font-size="12" fill="${PYRAMID_COLORS.text}">${t('pyramid.challenge', { n: i + 1 })}</text>
       </g>`;
   });
 
@@ -74,9 +78,9 @@ function buildPyramidSVG(pinnacles, challenges) {
   }
 
   return `
-  <svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" class="pyramid-svg" role="group" aria-label="Numerology Triangle of Life showing Pinnacles and Challenges">
+  <svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" class="pyramid-svg" role="group" aria-label="${t('pyramid.groupAria')}">
     <rect x="0" y="0" width="${w}" height="${h}" fill="transparent"/>
-    <text x="${w / 2}" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="${PYRAMID_COLORS.text}">Triangle of Life — Pinnacles &amp; Challenges</text>
+    <text x="${w / 2}" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="${PYRAMID_COLORS.text}">${t('pyramid.title')}</text>
     ${lines}
     ${shapes}
   </svg>`;

@@ -14,7 +14,7 @@
 </head>
 <body>
 
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<a class="skip-link" href="#main-content" data-i18n="common.skipToContent">Skip to main content</a>
 
 <header class="site-header">
   <div class="header-inner">
@@ -22,14 +22,18 @@
       <span class="brand-glyph" aria-hidden="true">✦</span>
       <span class="brand-name">NumeroLume</span>
     </a>
-    <button id="navToggle" class="nav-toggle" aria-expanded="false" aria-controls="mainNav" aria-label="Toggle navigation menu">
+    <button id="navToggle" class="nav-toggle" aria-expanded="false" aria-controls="mainNav" aria-label="Toggle navigation menu" data-i18n-attr="aria-label:nav.toggleMenu">
       <span></span><span></span><span></span>
     </button>
-    <nav id="mainNav" class="main-nav" aria-label="Primary">
-      <a href="#calculator">Calculator</a>
-      <a href="#results-section">Report</a>
-      <a href="#help">Help &amp; FAQ</a>
-      <button id="themeToggle" class="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle light/dark theme">
+    <nav id="mainNav" class="main-nav" aria-label="Primary" data-i18n-attr="aria-label:nav.primary">
+      <a href="#calculator" data-i18n="nav.calculator">Calculator</a>
+      <a href="#results-section" data-i18n="nav.report">Report</a>
+      <a href="#help" data-i18n="nav.help">Help &amp; FAQ</a>
+      <div class="lang-switcher">
+        <label for="langSelect" class="visually-hidden" data-i18n="nav.language">Language</label>
+        <select id="langSelect" class="lang-select"></select>
+      </div>
+      <button id="themeToggle" class="theme-toggle" aria-label="Toggle light and dark theme" title="Toggle light/dark theme" data-i18n-attr="aria-label:nav.themeToggleLabel;title:nav.themeToggleTitle">
         <span class="theme-icon">☾</span>
       </button>
     </nav>
@@ -42,80 +46,80 @@
   <section id="top" class="hero">
     <div class="hero-stars" aria-hidden="true"></div>
     <div class="hero-inner">
-      <p class="hero-eyebrow">Pythagorean Numerology · Client-side · Private</p>
-      <h1 class="hero-title">Discover your personal<br><span class="hero-title-accent">numerology profile</span></h1>
-      <p class="hero-sub">Enter your name and birth date to reveal your Life Path, Destiny, Soul Urge, and over twenty-five
+      <p class="hero-eyebrow" data-i18n="hero.eyebrow">Pythagorean Numerology · Client-side · Private</p>
+      <h1 class="hero-title"><span data-i18n="hero.titleLine1">Discover your personal</span><br><span class="hero-title-accent" data-i18n="hero.titleAccent">numerology profile</span></h1>
+      <p class="hero-sub" data-i18n="hero.sub">Enter your name and birth date to reveal your Life Path, Destiny, Soul Urge, and over twenty-five
         other numbers — each with a full calculation breakdown, plain-language interpretation, and beautiful visual report.
         Everything runs in your browser; nothing is uploaded anywhere.</p>
-      <a href="#calculator" class="btn btn-primary btn-large">Begin your reading ↓</a>
+      <a href="#calculator" class="btn btn-primary btn-large" data-i18n="hero.cta">Begin your reading ↓</a>
     </div>
   </section>
 
   <!-- ================= FORM ================= -->
   <section id="calculator" class="calculator-section">
     <div class="section-inner">
-      <h2>Your Details</h2>
-      <p class="section-lede">All calculations happen instantly on your device. Nothing is saved or sent anywhere except your browser's own local storage (used only so you can revisit your last result).</p>
+      <h2 data-i18n="form.heading">Your Details</h2>
+      <p class="section-lede" data-i18n="form.lede">All calculations happen instantly on your device. Nothing is saved or sent anywhere except your browser's own local storage (used only so you can revisit your last result).</p>
 
       <form id="numerology-form" novalidate>
         <div id="form-errors" class="form-errors" role="alert" hidden></div>
 
         <div class="form-grid">
           <div class="form-field">
-            <label for="firstName">First name <span class="required">*</span></label>
+            <label for="firstName"><span data-i18n="form.firstName">First name</span> <span class="required">*</span></label>
             <input type="text" id="firstName" name="firstName" autocomplete="given-name" required>
           </div>
           <div class="form-field">
-            <label for="middleName">Middle name <span class="optional">(optional)</span></label>
+            <label for="middleName"><span data-i18n="form.middleName">Middle name</span> <span class="optional" data-i18n="common.optional">(optional)</span></label>
             <input type="text" id="middleName" name="middleName" autocomplete="additional-name">
           </div>
           <div class="form-field">
-            <label for="lastName">Last name <span class="required">*</span></label>
+            <label for="lastName"><span data-i18n="form.lastName">Last name</span> <span class="required">*</span></label>
             <input type="text" id="lastName" name="lastName" autocomplete="family-name" required>
           </div>
 
           <fieldset class="form-field form-field-date">
-            <legend>Full birth date <span class="required">*</span></legend>
+            <legend><span data-i18n="form.birthDate">Full birth date</span> <span class="required">*</span></legend>
             <div class="date-row">
               <div>
-                <label for="birthDay">Day</label>
+                <label for="birthDay" data-i18n="form.day">Day</label>
                 <select id="birthDay" name="birthDay" required></select>
               </div>
               <div>
-                <label for="birthMonth">Month</label>
+                <label for="birthMonth" data-i18n="form.month">Month</label>
                 <select id="birthMonth" name="birthMonth" required>
-                  <option value="1">January</option><option value="2">February</option>
-                  <option value="3">March</option><option value="4">April</option>
-                  <option value="5">May</option><option value="6">June</option>
-                  <option value="7">July</option><option value="8">August</option>
-                  <option value="9">September</option><option value="10">October</option>
-                  <option value="11">November</option><option value="12">December</option>
+                  <option value="1" data-i18n="months.1">January</option><option value="2" data-i18n="months.2">February</option>
+                  <option value="3" data-i18n="months.3">March</option><option value="4" data-i18n="months.4">April</option>
+                  <option value="5" data-i18n="months.5">May</option><option value="6" data-i18n="months.6">June</option>
+                  <option value="7" data-i18n="months.7">July</option><option value="8" data-i18n="months.8">August</option>
+                  <option value="9" data-i18n="months.9">September</option><option value="10" data-i18n="months.10">October</option>
+                  <option value="11" data-i18n="months.11">November</option><option value="12" data-i18n="months.12">December</option>
                 </select>
               </div>
               <div>
-                <label for="birthYear">Year</label>
-                <input type="number" id="birthYear" name="birthYear" min="1875" max="2026" placeholder="e.g. 1990" required>
+                <label for="birthYear" data-i18n="form.year">Year</label>
+                <input type="number" id="birthYear" name="birthYear" min="1875" max="2026" placeholder="e.g. 1990" data-i18n-attr="placeholder:form.yearPlaceholder" required>
               </div>
             </div>
           </fieldset>
 
           <div class="form-field">
-            <label for="gender">Gender <span class="optional">(optional)</span></label>
+            <label for="gender"><span data-i18n="form.gender">Gender</span> <span class="optional" data-i18n="common.optional">(optional)</span></label>
             <select id="gender" name="gender">
-              <option value="">Prefer not to say</option>
-              <option value="female">Female</option>
-              <option value="male">Male</option>
-              <option value="nonbinary">Non-binary</option>
+              <option value="" data-i18n="form.genderNone">Prefer not to say</option>
+              <option value="female" data-i18n="form.genderFemale">Female</option>
+              <option value="male" data-i18n="form.genderMale">Male</option>
+              <option value="nonbinary" data-i18n="form.genderNonbinary">Non-binary</option>
             </select>
           </div>
         </div>
 
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Calculate my numbers</button>
-          <button type="button" id="resetBtn" class="btn btn-ghost">Reset</button>
-          <button type="button" id="excelBtn" class="btn btn-secondary" disabled>⬇ Download Excel</button>
-          <button type="button" id="pdfBtn" class="btn btn-secondary" disabled>⬇ Download PDF</button>
-          <button type="button" id="printBtn" class="btn btn-secondary" disabled>🖨 Print Report</button>
+          <button type="submit" class="btn btn-primary" data-i18n="form.calculate">Calculate my numbers</button>
+          <button type="button" id="resetBtn" class="btn btn-ghost" data-i18n="form.reset">Reset</button>
+          <button type="button" id="excelBtn" class="btn btn-secondary" data-i18n="form.downloadExcel" disabled>⬇ Download Excel</button>
+          <button type="button" id="pdfBtn" class="btn btn-secondary" data-i18n="form.downloadPdf" disabled>⬇ Download PDF</button>
+          <button type="button" id="printBtn" class="btn btn-secondary" data-i18n="form.print" disabled>🖨 Print Report</button>
         </div>
       </form>
     </div>
@@ -124,14 +128,14 @@
   <!-- ================= RESULTS ================= -->
   <section id="results-section" class="results-section" hidden>
     <div id="report-root" class="section-inner">
-      <h2>Your Numerology Report</h2>
+      <h2 data-i18n="report.heading">Your Numerology Report</h2>
       <div id="summary-container" class="summary-container"></div>
 
       <div class="charts-grid">
-        <div class="chart-card"><canvas id="chart-radar" role="img" aria-label="Radar chart of core number balance"></canvas></div>
-        <div class="chart-card"><canvas id="chart-wheel" role="img" aria-label="Numerology wheel of letter distribution"></canvas></div>
-        <div class="chart-card"><canvas id="chart-cycles" role="img" aria-label="Line chart of personal year life cycle"></canvas></div>
-        <div class="chart-card"><canvas id="chart-energy" role="img" aria-label="Bar chart of plane of expression energy distribution"></canvas></div>
+        <div class="chart-card"><canvas id="chart-radar" role="img" aria-label="Radar chart of core number balance" data-i18n-attr="aria-label:charts.radarAria"></canvas></div>
+        <div class="chart-card"><canvas id="chart-wheel" role="img" aria-label="Numerology wheel of letter distribution" data-i18n-attr="aria-label:charts.wheelAria"></canvas></div>
+        <div class="chart-card"><canvas id="chart-cycles" role="img" aria-label="Line chart of personal year life cycle" data-i18n-attr="aria-label:charts.cyclesAria"></canvas></div>
+        <div class="chart-card"><canvas id="chart-energy" role="img" aria-label="Bar chart of plane of expression energy distribution" data-i18n-attr="aria-label:charts.energyAria"></canvas></div>
       </div>
 
       <div id="pyramid-container" class="pyramid-container"></div>
@@ -139,9 +143,9 @@
       <div id="report-container" class="report-container"></div>
 
       <p class="disclaimer">
-        <strong>Disclaimer:</strong> NumeroLume is provided for educational and entertainment purposes only.
+        <strong data-i18n="report.disclaimerLabel">Disclaimer:</strong> <span data-i18n="report.disclaimerText">NumeroLume is provided for educational and entertainment purposes only.
         Numerology is not a scientifically validated practice. This report should not replace professional
-        medical, legal, financial, or psychological advice, nor be used as the sole basis for major life decisions.
+        medical, legal, financial, or psychological advice, nor be used as the sole basis for major life decisions.</span>
       </p>
     </div>
   </section>
@@ -149,42 +153,42 @@
   <!-- ================= HELP ================= -->
   <section id="help" class="help-section">
     <div class="section-inner">
-      <h2>Help &amp; FAQ</h2>
+      <h2 data-i18n="help.heading">Help &amp; FAQ</h2>
 
       <div class="help-grid">
         <article>
-          <h3>What is numerology?</h3>
-          <p>Numerology is the study of the symbolic meaning of numbers and their supposed influence on human life,
+          <h3 data-i18n="help.q1">What is numerology?</h3>
+          <p data-i18n-html="help.a1">Numerology is the study of the symbolic meaning of numbers and their supposed influence on human life,
           based on your birth date and the letters of your name. This app uses the <strong>Pythagorean system</strong>,
           the most widely used method in the Western world, which assigns each letter of the alphabet a number from 1–9.</p>
         </article>
         <article>
-          <h3>How are the calculations done?</h3>
-          <p>Every number is built by summing digits or letter-values and reducing the result to a single digit
+          <h3 data-i18n="help.q2">How are the calculations done?</h3>
+          <p data-i18n-html="help.a2">Every number is built by summing digits or letter-values and reducing the result to a single digit
           (1–9) — unless a <strong>Master Number</strong> (11, 22, 33, 44) appears, which is preserved for its
           amplified significance. Every calculation in your report includes a full step-by-step breakdown so you
           can verify the math yourself.</p>
         </article>
         <article>
-          <h3>What information should I enter?</h3>
-          <p>Use your full <strong>birth name</strong> exactly as it appeared on your birth certificate — not a
+          <h3 data-i18n="help.q3">What information should I enter?</h3>
+          <p data-i18n-html="help.a3">Use your full <strong>birth name</strong> exactly as it appeared on your birth certificate — not a
           nickname or married name — for the most traditionally accurate reading. Enter your birth date exactly
           as recorded, including the correct year.</p>
         </article>
         <article>
-          <h3>What are Master Numbers?</h3>
-          <p>11, 22, 33, and 44 are considered "Master Numbers" carrying heightened potential and challenge. They
+          <h3 data-i18n="help.q4">What are Master Numbers?</h3>
+          <p data-i18n-html="help.a4">11, 22, 33, and 44 are considered "Master Numbers" carrying heightened potential and challenge. They
           are not reduced further during calculation (e.g. 29 → 2+9 = 11 stays at 11, not reduced to 2).</p>
         </article>
         <article>
-          <h3>What are Karmic Debt Numbers?</h3>
-          <p>13, 14, 16, and 19 are considered Karmic Debt numbers. When one of these appears as the very first
+          <h3 data-i18n="help.q5">What are Karmic Debt Numbers?</h3>
+          <p data-i18n-html="help.a5">13, 14, 16, and 19 are considered Karmic Debt numbers. When one of these appears as the very first
           total in a calculation (before reducing), it points to a lesson carried over from a past pattern that
           this lifetime is here to resolve.</p>
         </article>
         <article>
-          <h3>Is my data private?</h3>
-          <p>Yes. This entire application runs client-side in your browser. Your name and birth date are never
+          <h3 data-i18n="help.q6">Is my data private?</h3>
+          <p data-i18n-html="help.a6">Yes. This entire application runs client-side in your browser. Your name and birth date are never
           transmitted to any server — the only storage used is your browser's local storage, purely so you can
           revisit your last report.</p>
         </article>
@@ -196,8 +200,8 @@
 
 <footer class="site-footer">
   <div class="section-inner footer-inner">
-    <p>NumeroLume — built with vanilla HTML, CSS &amp; JavaScript. Open source under the MIT License.</p>
-    <p class="footer-disclaimer">For educational and entertainment purposes only.</p>
+    <p data-i18n="footer.builtWith">NumeroLume — built with vanilla HTML, CSS &amp; JavaScript. Open source under the MIT License.</p>
+    <p class="footer-disclaimer" data-i18n="footer.disclaimer">For educational and entertainment purposes only.</p>
   </div>
 </footer>
 
@@ -206,6 +210,14 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<!-- Localization (must load before app scripts). Add new languages here + in service-worker.js -->
+<script src="i18n.js"></script>
+<script src="locales/en.js"></script>
+<script src="locales/ms.js"></script>
+<script src="locales/zh-CN.js"></script>
+<script src="locales/zh-TW.js"></script>
+<script src="locales/ja.js"></script>
 
 <!-- App scripts -->
 <script src="numerology.js"></script>

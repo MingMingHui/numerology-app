@@ -3,11 +3,17 @@
  * Minimal offline cache-first service worker for the app shell.
  * Third-party CDN assets are left to the network so they stay up to date.
  */
-const CACHE_NAME = 'numerolume-v1';
+const CACHE_NAME = 'numerolume-v2'; // bumped so returning visitors receive the localized app shell
 const APP_SHELL = [
   './',
   './index.html',
   './style.css',
+  './i18n.js',
+  './locales/en.js',
+  './locales/ms.js',
+  './locales/zh-CN.js',
+  './locales/zh-TW.js',
+  './locales/ja.js',
   './numerology.js',
   './pyramid.js',
   './report.js',

@@ -119,7 +119,8 @@ function sumLetterValues(letters) {
 
 /**
  * Validate a Y/M/D date, checking real calendar validity + leap years + future dates.
- * @returns {{valid:boolean, message:string}}
+ * `code` / `params` identify the message for the localization layer (i18n key "validation.<code>").
+ * @returns {{valid:boolean, message:string, code?:string, params?:Object}}
  */
 function validateBirthDate(day, month, year) {
   day = Number(day);
@@ -127,23 +128,23 @@ function validateBirthDate(day, month, year) {
   year = Number(year);
 
   if (!day || !month || !year) {
-    return { valid: false, message: 'Please provide a complete birth date (day, month, and year).' };
+    return { valid: false, message: 'Please provide a complete birth date (day, month, and year).', code: 'dateIncomplete' };
   }
   if (month < 1 || month > 12) {
-    return { valid: false, message: 'Month must be between 1 and 12.' };
+    return { valid: false, message: 'Month must be between 1 and 12.', code: 'monthRange' };
   }
   const daysInMonth = new Date(year, month, 0).getDate();
   if (day < 1 || day > daysInMonth) {
-    return { valid: false, message: `That month only has ${daysInMonth} days.` };
+    return { valid: false, message: `That month only has ${daysInMonth} days.`, code: 'daysInMonth', params: { days: daysInMonth } };
   }
   const inputDate = new Date(year, month - 1, day);
   const today = new Date();
   today.setHours(23, 59, 59, 999);
   if (inputDate > today) {
-    return { valid: false, message: 'Birth date cannot be in the future.' };
+    return { valid: false, message: 'Birth date cannot be in the future.', code: 'futureDate' };
   }
   if (year < 1875) {
-    return { valid: false, message: 'Please enter a realistic birth year.' };
+    return { valid: false, message: 'Please enter a realistic birth year.', code: 'unrealisticYear' };
   }
   return { valid: true, message: '' };
 }
